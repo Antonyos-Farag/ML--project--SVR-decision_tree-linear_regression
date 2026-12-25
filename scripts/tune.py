@@ -1,43 +1,35 @@
 #!/usr/bin/env python3
-"""Run the SVR hyperparameter sweep (C x epsilon).
-
-Usage:
-    python scripts/tune.py
-    python scripts/tune.py --output docs/results/tuning_results.csv
-"""
+"""Run hyperparameter tuning sweeps for SVR (C x epsilon) and Decision Tree (max_depth x min_samples_leaf)."""
 
 from __future__ import annotations
 
-import argparse
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.config import RESULTS_DIR
+from src.config import DATA_PATH, FAST_MODE_ROWS, RESULTS_DIR
 from src.data import load_and_prepare
 from src.splits import time_based_split
-from src.tuning import run_tuning_sweep
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--output", type=str, default=str(RESULTS_DIR / "tuning_results.csv"))
-    return parser.parse_args()
+from src.tuning import run_svr_tuning_sweep, run_tree_tuning_sweep
 
 
 def main() -> int:
-    args = parse_args()
-    df = load_and_prepare()
+    df = load_and_prepare(DATA_PATH)
     train, _, _ = time_based_split(df)
-    print(f"Running sweep on {len(train):,} training rows...\n")
-    results = run_tuning_sweep(train)
-    print(results.round(4).to_string(index=False))
 
-    out = Path(args.output)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    results.to_csv(out, index=False)
-    print(f"\nSaved: {out}")
+    print("=== SVR (C × epsilon) Validation Sweep ===")
+    svr_df = run_svr_tuning_sweep(train, sample_rows=FAST_MODE_ROWS)
+    print(svr_df[["C", "epsilon", "MSE", "RMSE", "MAE", "R2", "Acc5_pct"]].round(4).to_string(index=False))
+
+    print("\n=== Decision Tree (max_depth × min_samples_leaf) Validation Sweep ===")
+    tree_df = run_tree_tuning_sweep(train)
+    print(tree_df[["max_depth", "min_samples_leaf", "n_leaves", "train_R2", "val_R2", "val_RMSE", "overfit_gap"]].round(4).to_string(index=False))
+
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    svr_df.to_csv(RESULTS_DIR / "tuning_svr.csv", index=False)
+    tree_df.to_csv(RESULTS_DIR / "tuning_tree.csv", index=False)
+    print(f"\nSaved tuning tables to {RESULTS_DIR}")
     return 0
 
 

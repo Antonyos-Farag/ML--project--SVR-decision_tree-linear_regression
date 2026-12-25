@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Real-time ride-hailing surge price estimator comparing Decision Tree, SVR (RBF), and Linear Regression models.">
+  <title>Surge Price Estimator — ML Studio</title>
+  <script>
+    /* Apply saved theme before first paint to avoid flash */
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch theme">
+    <svg class="icon icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+    </svg>
+    <svg class="icon icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.5" fill="currentColor"/>
+      <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="12" y1="1.8" x2="12" y2="4.2"/><line x1="12" y1="19.8" x2="12" y2="22.2"/>
+        <line x1="1.8" y1="12" x2="4.2" y2="12"/><line x1="19.8" y1="12" x2="22.2" y2="12"/>
+        <line x1="4.8" y1="4.8" x2="6.5" y2="6.5"/><line x1="17.5" y1="17.5" x2="19.2" y2="19.2"/>
+        <line x1="4.8" y1="19.2" x2="6.5" y2="17.5"/><line x1="17.5" y1="6.5" x2="19.2" y2="4.8"/>
+      </g>
+    </svg>
+  </button>
+
+  <main class="layout">
+    <section class="inputs">
+      <div class="brand-tag">ML SURGE PRICING · 3-MODEL STUDIO</div>
+      <h1>Surge price estimator</h1>
+      <p class="lead">Adjust zone conditions below — Decision Tree, SVR, and Linear Regression update in real time.</p>
+
+      <div class="presets" role="group" aria-label="Quick scenarios">
+        <button type="button" class="preset-btn" data-demand="18" data-supply="10" data-temp="11" data-rain="1" data-dow="4">Rainy rush hour</button>
+          <button type="button" class="preset-btn" data-demand="14" data-supply="8" data-temp="20" data-rain="0" data-dow="5">Weekend peak</button>
+        <button type="button" class="preset-btn" data-demand="4" data-supply="14" data-temp="22" data-rain="0" data-dow="2">Quiet midday</button>
+      </div>
+
+      <form id="form" autocomplete="off">
+        <fieldset class="field">
+          <legend>Active model</legend>
+          <div class="segmented">
+            {% for m in models %}
+            <input type="radio" id="m-{{ m.key }}" name="model" value="{{ m.key }}" {% if loop.first %}checked{% endif %}>
+            <label for="m-{{ m.key }}">{{ m.label }}</label>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn code-open" id="code-open">&lt;/&gt; View model code</button>
+        </fieldset>
+
+        <div class="field">
+          <div class="slider-head">
+            <label for="demand">Ride requests (demand)</label>
+            <output id="demand-out" for="demand">18</output>
+          </div>
+          <input id="demand" name="demand" type="range" min="0" max="100" step="1" value="18">
+        </div>
+
+        <div class="field">
+          <div class="slider-head">
+            <label for="supply">Available drivers (supply)</label>
+            <output id="supply-out" for="supply">10</output>
+          </div>
+          <input id="supply" name="supply" type="range" min="1" max="100" step="1" value="10">
+        </div>
+
+        <div class="field">
+          <div class="slider-head">
+            <label for="temp_c">Temperature</label>
+            <output id="temp_c-out" for="temp_c">13 °C</output>
+          </div>
+          <input id="temp_c" name="temp_c" type="range" min="-20" max="45" step="0.5" value="13" data-unit=" °C">
+        </div>
+
+        <fieldset class="field">
+          <legend>Weather condition</legend>
+          <div class="segmented">
+            <input type="radio" id="dry" name="rain" value="0">
+            <label for="dry">Clear / Dry</label>
+            <input type="radio" id="wet" name="rain" value="1" checked>
+            <label for="wet">Rainy</label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="day_of_week">Day of week</label>
+          <select id="day_of_week" name="day_of_week">
+            <option value="0">Monday (weekday)</option>
+            <option value="1">Tuesday (weekday)</option>
+            <option value="2">Wednesday (weekday)</option>
+            <option value="3">Thursday (weekday)</option>
+            <option value="4" selected>Friday (weekday)</option>
+            <option value="5">Saturday (weekend)</option>
+            <option value="6">Sunday (weekend)</option>
+          </select>
+        </div>
+      </form>
+    </section>
+
+    <section class="meter" aria-live="polite">
+      <div class="meter-header">
+        <p class="meter-label" id="active-model-label">Estimated surge multiplier</p>
+        <span class="winner-pill" id="active-model-badge">Best overall · Test R² 0.9739</span>
+      </div>
+      <p class="reading"><span class="times">×</span><span id="value">1.00</span></p>
+
+      <div class="scale" role="img" aria-label="Surge scale from 1.0x to 1.8x">
+        <div class="scale-fill" id="fill"></div>
+      </div>
+      <div class="scale-ends"><span>1.0× Normal</span><span>1.8× Peak</span></div>
+
+      <p class="detail" id="detail">Demand is 1.80× supply.</p>
+
+      <div class="compare-card">
+        <div class="compare-title">Live comparison across all 3 models</div>
+        <ul class="compare" id="compare"></ul>
+      </div>
+
+      <p class="notice" id="notice" hidden></p>
+    </section>
+  </main>
+
+  <dialog id="code-dialog" class="code-dialog" aria-labelledby="code-title">
+    <header class="code-head">
+      <h2 id="code-title">Model source code</h2>
+      <button type="button" class="btn" id="code-close">Close</button>
+    </header>
+
+    <div class="code-tabs">
+      {% for m in models %}
+      <button type="button" class="btn tab" data-key="{{ m.key }}" aria-pressed="false">{{ m.label }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="code-meta">
+      <span id="code-file" class="code-file"></span>
+      <button type="button" class="btn" id="code-copy">Copy code</button>
+    </div>
+
+    <pre class="code-body" tabindex="0"><code id="code-text"></code></pre>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

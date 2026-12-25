@@ -1,0 +1,5 @@
+Model,Train Time (s),Single Row (ms),Batch Inference (ms),Model Size (KB),Complexity
+Mean Baseline,0.0165,0.01,0.1,0.5,O(1)
+Linear Regression,0.0076,0.5203,0.698,1.07,O(n·d² + d³)
+Decision Tree,0.0716,0.5507,1.264,35.28,O(n·d·log n)
+SVR (RBF),241.65,1.5217,7080.649,1420.33,O(n²–n³)

@@ -1,28 +1,47 @@
-.PHONY: help install train train-fast tune predict test app clean
+.PHONY: help install train evaluate plots gui streamlit predict test notebook clean
 
-help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+PYTHON ?= python3
 
-install: ## Install dependencies
-	pip install -r requirements.txt
+help:
+	@echo "Available targets:"
+	@echo "  make install    Install runtime and development dependencies"
+	@echo "  make train      Train all 3 models (Linear Regression, Decision Tree, SVR)"
+	@echo "  make evaluate   Run full evaluation, tuning & 4-fold chronological CV"
+	@echo "  make plots      Regenerate all 22 high-DPI color figures in docs/images/"
+	@echo "  make gui        Start the Flask 3-model web app on http://127.0.0.1:5000"
+	@echo "  make streamlit  Start the Streamlit 3-model dashboard"
+	@echo "  make predict    Run sample 3-model CLI prediction"
+	@echo "  make test       Run the full pytest suite"
+	@echo "  make notebook   Execute notebooks/surge_pricing_ml_comparison.ipynb"
+	@echo "  make clean      Remove temporary caches and build artifacts"
 
-train: ## Train the full SVR model
-	python scripts/train.py
+install:
+	$(PYTHON) -m pip install -r requirements-dev.txt
 
-train-fast: ## Train on the 8,000-row subsample
-	python scripts/train.py --fast
+train:
+	$(PYTHON) scripts/train_all.py
 
-tune: ## Run the C x epsilon hyperparameter sweep
-	python scripts/tune.py
+evaluate:
+	$(PYTHON) scripts/evaluate_all.py
 
-predict: ## Single prediction (override variables: make predict DEMAND=40 SUPPLY=10 TEMP_C=5 RAIN=1 WEEKEND=1)
-	python scripts/predict.py --demand $(DEMAND) --supply $(SUPPLY) --temp-c $(TEMP_C) --rain $(RAIN) --weekend $(WEEKEND)
+plots:
+	$(PYTHON) scripts/generate_plots.py
 
-test: ## Run the test suite
-	pytest
+gui:
+	$(PYTHON) app/flask_app.py --host 0.0.0.0 --port 5000
 
-app: ## Launch the Streamlit demo
+streamlit:
 	streamlit run app/streamlit_app.py
 
-clean: ## Remove caches and generated artifacts
-	rm -rf __pycache__ .pytest_cache .ruff_cache **/__pycache__ **/*.pyc
+predict:
+	$(PYTHON) scripts/predict.py --demand 18 --supply 10 --temp 13 --rain 1 --day fri
+
+test:
+	$(PYTHON) -m pytest -v
+
+notebook:
+	jupyter nbconvert --to notebook --execute --inplace notebooks/surge_pricing_ml_comparison.ipynb
+
+clean:
+	rm -rf .pytest_cache .ruff_cache .mypy_cache htmlcov .coverage predictions.csv
+	find . -type d -name "__pycache__" -exec rm -rf {} +

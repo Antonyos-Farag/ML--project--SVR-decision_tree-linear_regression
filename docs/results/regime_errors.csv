@@ -1,0 +1,19 @@
+Dimension,Regime,Model,Count,RMSE,MAE,R2
+Weather,Clear (rain = 0),Linear Regression (clipped),8678,0.03954,0.02883,0.86422
+Weather,Clear (rain = 0),Decision Tree,8678,0.02241,0.01725,0.9564
+Weather,Clear (rain = 0),SVR (RBF),8678,0.02344,0.01885,0.95231
+Weather,Rain (rain = 1),Linear Regression (clipped),5403,0.06004,0.05163,0.88698
+Weather,Rain (rain = 1),Decision Tree,5403,0.02591,0.01992,0.97896
+Weather,Rain (rain = 1),SVR (RBF),5403,0.02608,0.02085,0.97868
+Demand/Supply Ratio,Surplus (≤ 0.85),Linear Regression (clipped),6487,0.04004,0.02793,-2.01551
+Demand/Supply Ratio,Surplus (≤ 0.85),Decision Tree,6487,0.01824,0.01427,0.37427
+Demand/Supply Ratio,Surplus (≤ 0.85),SVR (RBF),6487,0.01955,0.01654,0.28101
+Demand/Supply Ratio,Kink (0.85–1.05),Linear Regression (clipped),3030,0.04644,0.03954,0.68174
+Demand/Supply Ratio,Kink (0.85–1.05),Decision Tree,3030,0.02417,0.01848,0.91377
+Demand/Supply Ratio,Kink (0.85–1.05),SVR (RBF),3030,0.02484,0.01978,0.90896
+Demand/Supply Ratio,Moderate (1.05–1.40),Linear Regression (clipped),3103,0.05815,0.04995,0.75534
+Demand/Supply Ratio,Moderate (1.05–1.40),Decision Tree,3103,0.02965,0.02374,0.9364
+Demand/Supply Ratio,Moderate (1.05–1.40),SVR (RBF),3103,0.02981,0.02379,0.93572
+Demand/Supply Ratio,High Surge (> 1.40),Linear Regression (clipped),1461,0.06203,0.05008,0.72353
+Demand/Supply Ratio,High Surge (> 1.40),Decision Tree,1461,0.03014,0.02401,0.9347
+Demand/Supply Ratio,High Surge (> 1.40),SVR (RBF),1461,0.03023,0.02407,0.93432
