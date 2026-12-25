@@ -1,0 +1,44 @@
+========================================================================
+LINKEDIN POST — ENGLISH (READY TO COPY & PASTE)
+========================================================================
+
+Excited to share a recent Machine Learning project I completed: Urban Ride-Hailing Surge Pricing — comparing Linear Regression, Decision Tree, and SVR (RBF) end to end.
+
+What I built and worked on:
+• Cleaned and analyzed 71,499 hourly zone observations from January 2023 (demand, supply, rain, temperature, and calendar features).
+• Benchmarked three regression models under a strict chronological 80/20 split to avoid time leakage:
+  - Decision Tree (depth=8, min_samples_leaf=20): Test R² = 0.9739, RMSE = 0.0238 (best overall)
+  - SVR (RBF, C=1, ε=0.02): Test R² = 0.9724, RMSE = 0.0245
+  - Linear Regression (clipped ≥ 1.0): Test R² = 0.8919, RMSE = 0.0484
+• Built an interactive Flask web app (Light & Dark modes) that compares all three models live, includes a built-in code viewer, and flags out-of-range inputs with an extrapolation warning.
+• Added reproducible scripts, an executed Jupyter notebook, full documentation, charts, and 43 passing automated tests (pytest).
+
+On this dataset, the regularized Decision Tree delivered the best overall accuracy while training and predicting significantly faster than SVR, with readable decision rules.
+
+Repository & full documentation:
+https://github.com/Antonyos-Farag/ML--project--SVR-decision_tree-linear_regression
+
+#MachineLearning #DataScience #Python #ScikitLearn #Flask #Regression #SVR #DecisionTree #DataAnalysis #OpenSource
+
+
+========================================================================
+LINKEDIN POST — ARABIC (OPTIONAL — READY TO COPY & PASTE)
+========================================================================
+
+حببت أشارك معاكم آخر مشروع Machine Learning اشتغلت عليه: تسعير الطلب الديناميكي (Surge Pricing) في النقل الذكي — مقارنة عملية بين Linear Regression و Decision Tree و SVR (RBF).
+
+إيه اللي اتعمل في المشروع:
+• تنضيف وتحليل 71,499 سجل ساعي للمناطق في يناير 2023 (الطلب، المعروض من السائقين، المطر، ودرجة الحرارة).
+• تقييم 3 نماذج انحدار بتقسيم زمني (Chronological Split 80/20) لتجنب تسريب البيانات:
+  - Decision Tree (depth=8, min_samples_leaf=20): Test R² = 0.9739, RMSE = 0.0238 (الأفضل إجمالاً)
+  - SVR (RBF, C=1, ε=0.02): Test R² = 0.9724, RMSE = 0.0245
+  - Linear Regression (clipped ≥ 1.0): Test R² = 0.8919, RMSE = 0.0484
+• بناء واجهة ويب تفاعلية باستخدام Flask (الوضع الفاتح والداكن) تقارن توقعات النماذج الثلاثة لحظياً، مع عارض كود مدمج وتنبيه تلقائي عند إدخال قيم خارج نطاق التدريب.
+• إضافة سكريبتات تدريب وتقييم قابلة لإعادة التشغيل، دفتر Jupyter مُنفّذ، توثيق كامل ورسوم بيانية، و43 اختبار آلي ناجح (pytest).
+
+النتيجة على البيانات دي كانت لصالح الـ Decision Tree المنظّم في الدقة والسرعة وسهولة تفسير القرارات مقارنة بـ SVR.
+
+الريبو كامل والتوثيق على GitHub:
+https://github.com/Antonyos-Farag/ML--project--SVR-decision_tree-linear_regression
+
+#MachineLearning #DataScience #Python #ScikitLearn #Flask #Regression #SVR #DecisionTree #DataAnalysis #OpenSource
