@@ -1,0 +1,276 @@
+{
+  "dataset": {
+    "raw_rows": 71534,
+    "clean_rows": 71499,
+    "removed_legacy_rows": 35,
+    "unique_zones": 257,
+    "unique_hours": 745,
+    "start_timestamp": "2023-01-01 00:00:00",
+    "end_timestamp": "2023-02-01 00:00:00",
+    "missing_values_total": 0,
+    "rainy_hours": 27948,
+    "clear_hours": 43551,
+    "target_mean": 1.1101502013906444,
+    "target_std": 0.14833625484271698,
+    "target_median": 1.0314571210462635,
+    "target_min": 1.0,
+    "target_max": 1.759821307142203,
+    "pct_exactly_one": 28.538860683366202,
+    "demand_min": 1,
+    "demand_max": 699,
+    "supply_min": 5,
+    "supply_max": 737,
+    "ratio_min": 0.2,
+    "ratio_max": 1.8571428571428572,
+    "temp_c_min": -3.130618183492743,
+    "temp_c_max": 31.803150265903696
+  },
+  "split": {
+    "cutoff": "2023-01-25 20:00:00",
+    "train_rows": 57418,
+    "test_rows": 14081,
+    "train_start": "2023-01-01 00:00:00",
+    "train_end": "2023-01-25 19:00:00",
+    "test_start": "2023-01-25 20:00:00",
+    "test_end": "2023-02-01 00:00:00"
+  },
+  "fast_mode": false,
+  "features": [
+    "demand_supply_ratio",
+    "rain",
+    "temp_c",
+    "log_demand",
+    "log_supply",
+    "is_weekend"
+  ],
+  "target": "surge_multiplier_noisy",
+  "winner": "Decision Tree",
+  "metrics": {
+    "Mean baseline | train": {
+      "MSE": 0.022073,
+      "RMSE": 0.148571,
+      "MAE": 0.1198,
+      "MedAE": 0.109815,
+      "MaxError": 0.649492,
+      "R2": 0.0,
+      "AdjR2": -0.000105,
+      "EVS": -0.0,
+      "MAPE_pct": 10.306886,
+      "Acc5_pct": 14.256853,
+      "SurgeDet_pct": 43.101466,
+      "Bias": 0.0
+    },
+    "Mean baseline | test": {
+      "MSE": 0.021718,
+      "RMSE": 0.14737,
+      "MAE": 0.118746,
+      "MedAE": 0.108916,
+      "MaxError": 0.618161,
+      "R2": -3.8e-05,
+      "AdjR2": -0.000464,
+      "EVS": 0.0,
+      "MAPE_pct": 10.229197,
+      "Acc5_pct": 14.437895,
+      "SurgeDet_pct": 43.192955,
+      "Bias": -0.00091
+    },
+    "Linear Regression (raw) | train": {
+      "MSE": 0.003094,
+      "RMSE": 0.055621,
+      "MAE": 0.047172,
+      "MedAE": 0.043859,
+      "MaxError": 0.188073,
+      "R2": 0.859846,
+      "AdjR2": 0.859831,
+      "EVS": 0.859846,
+      "MAPE_pct": 4.294824,
+      "Acc5_pct": 61.489428,
+      "SurgeDet_pct": 78.835905,
+      "Bias": 0.0
+    },
+    "Linear Regression (raw) | test": {
+      "MSE": 0.003007,
+      "RMSE": 0.054838,
+      "MAE": 0.046526,
+      "MedAE": 0.042882,
+      "MaxError": 0.190552,
+      "R2": 0.861527,
+      "AdjR2": 0.861468,
+      "EVS": 0.861557,
+      "MAPE_pct": 4.240675,
+      "Acc5_pct": 62.658902,
+      "SurgeDet_pct": 78.893544,
+      "Bias": -0.000813
+    },
+    "Linear Regression (clipped) | train": {
+      "MSE": 0.002408,
+      "RMSE": 0.049072,
+      "MAE": 0.037875,
+      "MedAE": 0.031741,
+      "MaxError": 0.188073,
+      "R2": 0.890908,
+      "AdjR2": 0.890897,
+      "EVS": 0.894824,
+      "MAPE_pct": 3.375893,
+      "Acc5_pct": 72.24912,
+      "SurgeDet_pct": 78.835905,
+      "Bias": -0.009297
+    },
+    "Linear Regression (clipped) | test": {
+      "MSE": 0.002347,
+      "RMSE": 0.048446,
+      "MAE": 0.037582,
+      "MedAE": 0.031861,
+      "MaxError": 0.188221,
+      "R2": 0.89193,
+      "AdjR2": 0.891884,
+      "EVS": 0.896314,
+      "MAPE_pct": 3.356856,
+      "Acc5_pct": 72.793125,
+      "SurgeDet_pct": 78.893544,
+      "Bias": -0.009757
+    },
+    "Decision Tree | train": {
+      "MSE": 0.000552,
+      "RMSE": 0.023501,
+      "MAE": 0.018039,
+      "MedAE": 0.012192,
+      "MaxError": 0.133629,
+      "R2": 0.974979,
+      "AdjR2": 0.974976,
+      "EVS": 0.974979,
+      "MAPE_pct": 1.600196,
+      "Acc5_pct": 97.429378,
+      "SurgeDet_pct": 95.593716,
+      "Bias": -0.0
+    },
+    "Decision Tree | test": {
+      "MSE": 0.000567,
+      "RMSE": 0.023811,
+      "MAE": 0.018273,
+      "MedAE": 0.012192,
+      "MaxError": 0.128152,
+      "R2": 0.973894,
+      "AdjR2": 0.973883,
+      "EVS": 0.973894,
+      "MAPE_pct": 1.623,
+      "Acc5_pct": 97.180598,
+      "SurgeDet_pct": 95.426461,
+      "Bias": -2.2e-05
+    },
+    "SVR | train": {
+      "MSE": 0.000612,
+      "RMSE": 0.024734,
+      "MAE": 0.019819,
+      "MedAE": 0.019312,
+      "MaxError": 0.128233,
+      "R2": 0.972285,
+      "AdjR2": 0.972282,
+      "EVS": 0.972599,
+      "MAPE_pct": 1.773443,
+      "Acc5_pct": 97.509492,
+      "SurgeDet_pct": 95.569334,
+      "Bias": -0.002631
+    },
+    "SVR | test": {
+      "MSE": 0.000599,
+      "RMSE": 0.024484,
+      "MAE": 0.019614,
+      "MedAE": 0.018744,
+      "MaxError": 0.111356,
+      "R2": 0.972398,
+      "AdjR2": 0.972386,
+      "EVS": 0.972705,
+      "MAPE_pct": 1.758854,
+      "Acc5_pct": 97.493076,
+      "SurgeDet_pct": 95.447766,
+      "Bias": -0.002582
+    }
+  },
+  "paired_win_rates_pct": {
+    "DT_beats_SVR_pct": 58.38,
+    "DT_beats_LR_pct": 68.66,
+    "SVR_beats_LR_pct": 68.01,
+    "SVR_beats_DT_pct": 41.62
+  },
+  "linear_coefficients": {
+    "intercept": 0.147547,
+    "demand_supply_ratio": 0.948529,
+    "rain": 0.10091,
+    "temp_c": -1.1e-05,
+    "log_demand": -0.59473,
+    "log_supply": 0.588953,
+    "is_weekend": -0.000158
+  },
+  "tree_info": {
+    "max_depth": 8,
+    "n_nodes": 481,
+    "n_leaves": 241,
+    "feature_importances": {
+      "demand_supply_ratio": 0.793702,
+      "rain": 0.205341,
+      "temp_c": 0.000235,
+      "log_demand": 8.8e-05,
+      "log_supply": 0.00062,
+      "is_weekend": 1.4e-05
+    }
+  },
+  "svr_info": {
+    "n_support_vectors": 21355,
+    "hyperparameters": {
+      "C": 1,
+      "cache_size": 1000,
+      "coef0": 0.0,
+      "degree": 3,
+      "epsilon": 0.02,
+      "gamma": "scale",
+      "kernel": "rbf",
+      "max_iter": -1,
+      "shrinking": true,
+      "tol": 0.001,
+      "verbose": false
+    },
+    "permutation_importance_r2_drop": {
+      "demand_supply_ratio": 1.75398,
+      "rain": 0.40588,
+      "temp_c": 3e-05,
+      "log_demand": 0.37937,
+      "log_supply": 0.97441,
+      "is_weekend": -1e-05
+    }
+  },
+  "efficiency": [
+    {
+      "Model": "Mean Baseline",
+      "Train Time (s)": 0.0165,
+      "Single Row (ms)": 0.01,
+      "Batch Inference (ms)": 0.1,
+      "Model Size (KB)": 0.5,
+      "Complexity": "O(1)"
+    },
+    {
+      "Model": "Linear Regression",
+      "Train Time (s)": 0.0076,
+      "Single Row (ms)": 0.5203,
+      "Batch Inference (ms)": 0.698,
+      "Model Size (KB)": 1.07,
+      "Complexity": "O(n\u00b7d\u00b2 + d\u00b3)"
+    },
+    {
+      "Model": "Decision Tree",
+      "Train Time (s)": 0.0716,
+      "Single Row (ms)": 0.5507,
+      "Batch Inference (ms)": 1.264,
+      "Model Size (KB)": 35.28,
+      "Complexity": "O(n\u00b7d\u00b7log n)"
+    },
+    {
+      "Model": "SVR (RBF)",
+      "Train Time (s)": 241.65,
+      "Single Row (ms)": 1.5217,
+      "Batch Inference (ms)": 7080.649,
+      "Model Size (KB)": 1420.33,
+      "Complexity": "O(n\u00b2\u2013n\u00b3)"
+    }
+  ]
+}

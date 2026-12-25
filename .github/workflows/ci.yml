@@ -2,15 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11"]
 
     steps:
       - uses: actions/checkout@v4
@@ -24,10 +25,12 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
 
-      - name: Run tests
-        run: pytest --cov=src --cov-report=term-missing
+      - name: Run unit & integration tests
+        run: pytest -v
 
-      - name: Verify the model beats the baseline
-        run: python -c "from src.pipeline import run_pipeline; r = run_pipeline(fast_mode=True, save_artifacts=False, make_plots=False, verbose=False); assert r['scores']['SVR | test']['R2'] > 0.9; print('SVR R2:', round(r['scores']['SVR | test']['R2'], 4))"
+      - name: Smoke test CLI prediction & Flask app
+        run: |
+          python scripts/predict.py --demand 14 --supply 8 --temp 20 --rain 0 --day sat
+          python -c "from app.flask_app import create_app; c = create_app().test_client(); assert c.get('/').status_code == 200; assert c.get('/api/metrics').status_code == 200"

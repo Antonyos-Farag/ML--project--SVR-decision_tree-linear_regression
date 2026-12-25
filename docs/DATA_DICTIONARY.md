@@ -1,88 +1,93 @@
-# 📖 Data Dictionary
+# Dataset Schema & Data Dictionary
 
-## Raw file
+This document describes the raw dataset (`data/pricing_dataset.csv`), the cleaning rules applied prior to modeling, and the six engineered input features shared across all three machine learning models and the web GUI.
 
-`data/pricing_dataset.csv` — **71,534 rows × 13 columns**, one row per *zone per hour*.
+---
 
-The raw file spans `2008-12-31` to `2023-02-01`, but only January 2023 is a dense continuous signal (71,499 rows). The 35 earlier rows are leftover samples and are removed by the `timestamp >= 2023-01-01` filter.
+## 1. Raw Dataset Overview (`data/pricing_dataset.csv`)
 
-### Raw columns
-
-| Column | Type | Range / values | Description |
-|---|---|---|---|
-| `hour` | string (datetime) | `2008-12-31 23:00:00` … `2023-02-01 00:00:00` | Timestamp of the observation. Parsed into `timestamp`. |
-| `zone_id` | int | 1 … 265 (257 present) | Identifier of the city zone. |
-| `demand` | int | 1 … 699 | Ride requests in the zone during the hour. |
-| `supply` | int | 5 … 737 | Available drivers in the zone during the hour. Always > 0. |
-| `temp` | float | 270.0 … 305.0 (Kelvin) | Air temperature. Converted to `temp_c`. |
-| `rain` | int (0/1) | 0 = clear, 1 = rain | Whether it was raining. |
-| `weather_main` | string | `Clear`, `Rain` | Weather category (dropped — redundant with `rain`). |
-| `demand_supply_ratio` | float | 0.2 … 1.857 | `demand / supply` (recomputed in the pipeline). |
-| `is_rainy` | int (0/1) | 0, 1 | Duplicate of `rain` (dropped). |
-| `hour_of_day` | int | 0 … 23 | Hour extracted from the timestamp. |
-| `day_of_week` | int | 0 … 6 | Day of week (0 = Monday). |
-| `surge_multiplier_noisy` | float | 1.0 … 1.7598 | **Target.** Surge multiplier with noise; 1.0 means no surge. |
-
-### Data quality checks
-
-| Check | Result |
+| Property | Value |
 |---|---|
-| Missing values | None |
-| Duplicate rows | None |
-| Invalid timestamps | None |
-| `supply <= 0` | None |
-| Rows at exactly `surge = 1.0` | 28.54% |
+| **File path** | `data/pricing_dataset.csv` |
+| **Raw rows** | `71,534` |
+| **Clean rows (`>= 2023-01-01`)** | `71,499` (`35` legacy rows removed) |
+| **Raw columns** | `12` (`11` predictors/metadata + `1` regression target) |
+| **Missing values** | `0` across all columns |
+| **Geographic coverage** | `257` unique `zone_id` values |
+| **Temporal window (clean)** | `2023-01-01 00:00:00` → `2023-02-01 00:00:00` (`745` unique hours) |
 
-## Engineered columns
+### 1.1 Cleaning Rule: Removing Legacy Timestamp Rows
+An audit of the raw `hour` column revealed `35` stray rows dated `2008-12-31` or late `2022` (e.g., `2008-12-31 23:00:00`, `2022-10-24 17:00:00`). Filtering strictly to `timestamp >= "2023-01-01"` ensures a continuous, uniform hourly panel covering January 2023.
 
-Created by `src/data.py::engineer_features`, in this exact order:
+---
 
-| Column | Formula | Rationale |
-|---|---|---|
-| `timestamp` | `pd.to_datetime(hour, errors="coerce")` | Needed for the time-based split. |
-| `temp_c` | `temp - 273.15` | Celsius is human-readable and keeps values near zero-mean. |
-| `demand_supply_ratio` | `demand / supply` | The core pricing signal. |
-| `log_demand` | `log1p(demand)` | Compresses the heavy right tail (max 699). |
-| `log_supply` | `log1p(supply)` | Compresses the heavy right tail (max 737). |
-| `is_weekend` | `(day_of_week >= 5).astype(int)` | Weekend/weekday behavioural split. |
+## 2. Raw Column Dictionary
 
-Columns dropped before modelling: `hour`, `temp`, `is_rainy`, `weather_main`.
+| Column Name | Data Type | Unit / Domain | Observed Range (Clean) | Role | Description |
+|---|---|---|---|---|---|
+| `hour` | `string` → `datetime64` | Hourly timestamp | `2023-01-01 00:00` – `2023-02-01 00:00` | Time index | Observation hour (ISO-like format). Parsed into `timestamp`. |
+| `zone_id` | `string` / `int` | Categorical ID (`257` zones) | `0` – `256` (257 unique) | Spatial metadata | Urban ride-hailing zone identifier. |
+| `demand` | `int64` | Ride requests / hour / zone | `1` – `699` (mean `42.89`, median `6`) | Raw predictor | Number of passenger ride requests in the zone during that hour. |
+| `supply` | `int64` | Active drivers / hour / zone | `5` – `737` (mean `39.98`, median `5`) | Raw predictor | Number of available drivers in the zone during that hour. Strictly `> 0`. |
+| `temp` | `float64` | Kelvin (`K`) | `270.02` – `304.95 K` | Raw predictor | Ambient air temperature in Kelvin. Converted to `temp_c = temp - 273.15`. |
+| `rain` | `int64` | Binary `{0, 1}` | `0`: 43,551 (60.9%) · `1`: 27,948 (39.1%) | Raw predictor | Binary rain indicator (`1` = rainy, `0` = clear/dry). |
+| `weather_main` | `string` | Weather label | Weather condition text | Dropped | Redundant with `rain` in modeling pipeline. |
+| `demand_supply_ratio` | `float64` | Ratio (`demand / supply`) | `0.2000` – `1.8571` (mean `0.7879`) | Predictor | Pre-computed demand-to-supply ratio (verified exact `demand / supply`). |
+| `is_rainy` | `int64` | Binary `{0, 1}` | Matches `rain` | Dropped | Duplicate indicator removed during cleaning. |
+| `hour_of_day` | `int64` | Hour (`0` – `23`) | `0` – `23` | Metadata | Hour of the day. |
+| `day_of_week` | `int64` | Day (`0` = Mon, `6` = Sun) | `0` – `6` | Raw predictor | Day of the week used to construct `is_weekend`. |
+| `surge_multiplier_noisy` | `float64` | Fare multiplier (`×`) | `1.0000` – `1.7598` (mean `1.1102`) | **Target (`y`)** | Observed dynamic surge price multiplier (includes natural observation noise; floored at `1.0`). |
 
-## Feature matrix used by the model
+---
 
-```python
-FEATURES = [
-    "demand_supply_ratio",
-    "rain",
-    "temp_c",
-    "log_demand",
-    "log_supply",
-    "is_weekend",
-]
-TARGET = "surge_multiplier_noisy"
-```
+## 3. Descriptive Statistics (Clean Dataset, `n = 71,499`)
 
-## Summary statistics (January 2023 window)
+| Variable | Mean | Std | Min | 25% | 50% (Median) | 75% | Max | Corr. with Target (`r`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `demand` | 42.8919 | 72.9984 | 1 | 1 | 6 | 55 | 699 | +0.3040 |
+| `supply` | 39.9801 | 66.3910 | 5 | 5 | 5 | 47 | 737 | +0.1918 |
+| `demand_supply_ratio` | 0.7879 | 0.4689 | 0.2000 | 0.2000 | 0.8824 | 1.1538 | 1.8571 | **+0.7716** |
+| `temp_c` (°C) | 13.7418 | 10.1842 | −3.1306 | 4.9032 | 13.4109 | 23.0920 | 31.8032 | −0.0083 |
+| `rain` (`{0,1}`) | 0.3909 | 0.4880 | 0 | 0 | 0 | 1 | 1 | **+0.3339** |
+| `surge_multiplier_noisy` | 1.1102 | 0.1483 | 1.0000 | 1.0000 | 1.0315 | 1.1861 | 1.7598 | **1.0000** |
 
-| Statistic | demand | supply | temp_c | surge |
-|---|---:|---:|---:|---:|
-| count | 71,499 | 71,499 | 71,499 | 71,499 |
-| mean | 42.89 | 39.98 | 13.74 | 1.110 |
-| std | 73.00 | 66.39 | 10.18 | 0.148 |
-| min | 1 | 5 | −3.13 | 1.000 |
-| 50% | 6 | 5 | 13.41 | 1.031 |
-| max | 699 | 737 | 31.80 | 1.760 |
+### 3.1 Target Distribution Breakdown
+- **Skewness / Kurtosis:** `+1.458` (right-skewed) / `+1.326`.
+- **Exact Base Fare (`1.0000×`):** `28.54%` of all rows (`33.48%` when clear, `20.84%` when rainy, `47.50%` when `ratio ≤ 0.85`).
+- **By Weather:**
+  - Clear (`rain = 0`, `n = 43,551`): mean `1.0705`, std `0.1075`, median `1.0190`, max `1.5817`.
+  - Rainy (`rain = 1`, `n = 27,948`): mean `1.1720`, std `0.1789`, median `1.1274`, max `1.7598`.
+- **By Day Type:**
+  - Weekday (`is_weekend = 0`, `n = 50,886`): mean `1.1081`, std `0.1474`.
+  - Weekend (`is_weekend = 1`, `n = 20,613`): mean `1.1152`, std `0.1505`.
 
-## Correlations with the target
+---
 
-| Feature | Pearson r |
-|---|---:|
-| `demand_supply_ratio` | **0.772** |
-| `rain` | **0.334** |
-| `demand` | 0.304 |
-| `supply` | 0.192 |
-| `hour_of_day` | 0.066 |
-| `day_of_week` | 0.033 |
-| `temp` | −0.008 |
+## 4. Engineered Modeling Features (`FEATURES`)
 
-![Correlation heatmap](images/correlation_heatmap.png)
+Implemented in `src/data.py` (`engineer_features()` and `build_feature_row()`):
+
+| Feature | Type | Formula | Notes |
+|---|---|---|---|
+| `demand_supply_ratio` | `float64` | `demand / supply` | Primary nonlinear driver (`79.4%` importance in DT). |
+| `rain` | `int64` (`0` or `1`) | Raw `rain` | Secondary driver (`20.5%` importance in DT). |
+| `temp_c` | `float64` | `temp - 273.15` | Celsius temperature (`−3.13` to `31.80`). |
+| `log_demand` | `float64` | `log(1 + demand)` | Log-compressed demand; corr `+0.5133` with target. |
+| `log_supply` | `float64` | `log(1 + supply)` | Log-compressed supply; corr `+0.3723` with target. |
+| `is_weekend` | `int64` (`0` or `1`) | `1 if day_of_week >= 5 else 0` | Saturday (`5`) and Sunday (`6`) = `1`. |
+
+---
+
+## 5. Valid Operational Bounds (Extrapolation Guardrails)
+
+Defined in `src/config.py` (`TRAINING_BOUNDS`) and enforced by the Flask Web GUI (`app/flask_app.py`):
+
+| Feature / Derived Input | Observed Valid Range in Training Data |
+|---|---|
+| `demand_supply_ratio` | `0.20` – `1.86` |
+| `supply` | `≥ 5` active drivers |
+| `demand` | `1` – `699` ride requests |
+| `temp_c` | `−3.1°C` – `31.8°C` (warning outside `−5°C` – `35°C`) |
+| `rain` | `0` or `1` |
+
+Whenever live GUI inputs fall outside these bounds, the API returns an explicit **extrapolation warning** advising caution.
